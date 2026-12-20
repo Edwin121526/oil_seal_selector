@@ -1,0 +1,1608 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>油封與密封件智慧選型系統 | Oil Seal Selector</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Noto Sans TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Inter"', '"Noto Sans TC"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', '"Noto Sans TC"', 'monospace'],
+          },
+          colors: {
+            slate: {
+              850: '#151e2e',
+              900: '#0f172a',
+              950: '#080d1a',
+            },
+            industrial: {
+              orange: '#f97316',
+              blue: '#0ea5e9',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #0b1120;
+      color: #e2e8f0;
+    }
+    /* Custom range slider styling */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, #38bdf8 0%, #22c55e 35%, #f59e0b 65%, #ef4444 100%);
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 3px solid #0ea5e9;
+      cursor: pointer;
+      box-shadow: 0 0 10px rgba(14, 165, 233, 0.6);
+      transition: transform 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+    /* Blueprint grid background */
+    .blueprint-grid {
+      background-color: #0c192c;
+      background-image:
+        linear-gradient(rgba(14, 165, 233, 0.12) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(14, 165, 233, 0.12) 1px, transparent 1px),
+        linear-gradient(rgba(14, 165, 233, 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(14, 165, 233, 0.05) 1px, transparent 1px);
+      background-size: 40px 40px, 40px 40px, 8px 8px, 8px 8px;
+    }
+    /* Smooth scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #0f172a; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #475569; }
+    /* Print styling */
+    @media print {
+      body { background: #ffffff !important; color: #0f172a !important; }
+      .no-print { display: none !important; }
+      .print-card {
+        background: #ffffff !important;
+        border: 1px solid #cbd5e1 !important;
+        color: #0f172a !important;
+        box-shadow: none !important;
+      }
+      .blueprint-grid {
+        background: #f8fafc !important;
+        border: 1px solid #94a3b8 !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-sky-500/30 selection:text-sky-200">
+
+  <!-- Top Header -->
+  <header class="sticky top-0 z-30 border-b border-slate-800/80 bg-slate-950/90 backdrop-blur-md no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500 to-blue-700 flex items-center justify-center shadow-lg shadow-sky-500/20 border border-sky-400/30">
+          <!-- Gear / Seal Icon SVG -->
+          <svg class="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="8" stroke-dasharray="3 2"></circle>
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2m0 16v2M2 12h2m16 0h2"></path>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight text-white flex items-center gap-2">
+            油封與密封件智慧選型系統
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono font-semibold bg-orange-500/15 text-orange-400 border border-orange-500/30">ENG v2.4</span>
+          </h1>
+          <p class="text-xs text-slate-400 hidden sm:block">Oil Seal &amp; Sealing Element Precision Selection System</p>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav class="flex items-center bg-slate-900 p-1 rounded-xl border border-slate-800">
+        <button id="tabSelectorBtn" onclick="switchTab('selector')" class="px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all bg-sky-500 text-white shadow">
+          智慧選型
+        </button>
+        <button id="tabReferenceBtn" onclick="switchTab('reference')" class="px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all text-slate-400 hover:text-white">
+          材質特性對照表
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden transform transition-all duration-300 translate-y-2 opacity-0 no-print">
+    <div class="flex items-center gap-2.5 bg-slate-900 border border-emerald-500/40 text-emerald-300 px-4 py-3 rounded-xl shadow-2xl">
+      <svg class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+      </svg>
+      <span id="toastMsg" class="text-sm font-medium">已複製到剪貼簿</span>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- ==================== TAB 1: SELECTOR ==================== -->
+    <div id="selectorView" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- Left Column: Input Parameters -->
+      <section class="lg:col-span-5 space-y-5 no-print">
+
+        <!-- 1. Temperature Card -->
+        <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 shadow-xl">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-sm font-semibold text-white flex items-center gap-2">
+              <span class="w-6 h-6 rounded-md bg-orange-500/20 text-orange-400 flex items-center justify-center text-xs font-mono">01</span>
+              工作溫度 (Temperature)
+            </h2>
+            <div class="flex items-center gap-1.5 bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1">
+              <input id="tempInput" type="number" min="-50" max="250" value="80" class="w-14 bg-transparent text-right font-mono text-base font-bold text-orange-400 focus:outline-none" />
+              <span class="text-xs text-slate-400 font-mono">°C</span>
+            </div>
+          </div>
+
+          <input id="tempSlider" type="range" min="-50" max="250" value="80" class="w-full mb-2" />
+          <div class="flex justify-between text-[11px] font-mono text-slate-500 mb-3">
+            <span>-50°C</span>
+            <span>0°C</span>
+            <span>100°C</span>
+            <span>175°C</span>
+            <span>+250°C</span>
+          </div>
+
+          <!-- Preset Chips -->
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" onclick="setTemp(-30)" class="temp-chip px-2.5 py-1 rounded-lg text-xs border border-slate-700 bg-slate-800/70 text-slate-300 hover:border-sky-500 hover:text-sky-300 transition">低溫 -30°C</button>
+            <button type="button" onclick="setTemp(25)" class="temp-chip px-2.5 py-1 rounded-lg text-xs border border-slate-700 bg-slate-800/70 text-slate-300 hover:border-sky-500 hover:text-sky-300 transition">常溫 25°C</button>
+            <button type="button" onclick="setTemp(80)" class="temp-chip px-2.5 py-1 rounded-lg text-xs border border-slate-700 bg-slate-800/70 text-slate-300 hover:border-orange-500 hover:text-orange-300 transition">一般工業 80°C</button>
+            <button type="button" onclick="setTemp(150)" class="temp-chip px-2.5 py-1 rounded-lg text-xs border border-slate-700 bg-slate-800/70 text-slate-300 hover:border-orange-500 hover:text-orange-300 transition">高溫 150°C</button>
+            <button type="button" onclick="setTemp(200)" class="temp-chip px-2.5 py-1 rounded-lg text-xs border border-slate-700 bg-slate-800/70 text-slate-300 hover:border-red-500 hover:text-red-300 transition">極端高溫 200°C</button>
+          </div>
+        </div>
+
+        <!-- 2. Seal Type Card -->
+        <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 shadow-xl">
+          <h2 class="text-sm font-semibold text-white flex items-center gap-2 mb-3">
+            <span class="w-6 h-6 rounded-md bg-sky-500/20 text-sky-400 flex items-center justify-center text-xs font-mono">02</span>
+            密封類型 / 運動型態
+          </h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5" id="sealTypeGroup">
+            <button type="button" data-type="rotary" onclick="setSealType('rotary')" class="seal-type-btn text-left p-3 rounded-xl border transition-all bg-sky-500/15 border-sky-500 text-white">
+              <div class="flex items-center justify-between mb-1">
+                <span class="font-semibold text-sm">旋轉軸油封</span>
+                <span class="w-2.5 h-2.5 rounded-full bg-sky-400"></span>
+              </div>
+              <p class="text-[11px] text-slate-300">TC / SC 骨架油封</p>
+            </button>
+            <button type="button" data-type="reciprocating" onclick="setSealType('reciprocating')" class="seal-type-btn text-left p-3 rounded-xl border transition-all bg-slate-950/60 border-slate-800 text-slate-300 hover:border-slate-600">
+              <div class="flex items-center justify-between mb-1">
+                <span class="font-semibold text-sm">往復式油封</span>
+                <span class="w-2.5 h-2.5 rounded-full bg-slate-600"></span>
+              </div>
+              <p class="text-[11px] text-slate-400">U型 / Y型 液壓與氣壓密封</p>
+            </button>
+            <button type="button" data-type="static" onclick="setSealType('static')" class="seal-type-btn text-left p-3 rounded-xl border transition-all bg-slate-950/60 border-slate-800 text-slate-300 hover:border-slate-600">
+              <div class="flex items-center justify-between mb-1">
+                <span class="font-semibold text-sm">靜態密封 (O型環)</span>
+                <span class="w-2.5 h-2.5 rounded-full bg-slate-600"></span>
+              </div>
+              <p class="text-[11px] text-slate-400">標準 O-Ring 靜態溝槽</p>
+            </button>
+            <button type="button" data-type="xring" onclick="setSealType('xring')" class="seal-type-btn text-left p-3 rounded-xl border transition-all bg-slate-950/60 border-slate-800 text-slate-300 hover:border-slate-600">
+              <div class="flex items-center justify-between mb-1">
+                <span class="font-semibold text-sm flex items-center gap-1.5">
+                  星型環 (X-Ring)
+                  <span class="px-1.5 py-0.2 rounded text-[10px] font-mono bg-orange-500/20 text-orange-300 border border-orange-500/30">NEW</span>
+                </span>
+                <span class="w-2.5 h-2.5 rounded-full bg-slate-600"></span>
+              </div>
+              <p class="text-[11px] text-slate-400">低摩擦往復、防扭轉、雙唇口</p>
+            </button>
+            <button type="button" data-type="gasket" onclick="setSealType('gasket')" class="seal-type-btn sm:col-span-2 text-left p-3 rounded-xl border transition-all bg-slate-950/60 border-slate-800 text-slate-300 hover:border-slate-600">
+              <div class="flex items-center justify-between mb-1">
+                <span class="font-semibold text-sm">平面 / 端面密封 (墊片)</span>
+                <span class="w-2.5 h-2.5 rounded-full bg-slate-600"></span>
+              </div>
+              <p class="text-[11px] text-slate-400">法蘭平墊片、四方形/矩形密封墊、切割成型墊片</p>
+            </button>
+          </div>
+        </div>
+
+        <!-- 3. Geometry & Dimensions Card -->
+        <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 shadow-xl">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <h2 class="text-sm font-semibold text-white flex items-center gap-2">
+              <span class="w-6 h-6 rounded-md bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-xs font-mono">03</span>
+              物件截面形狀與尺寸 (mm)
+            </h2>
+            <!-- Shape Toggle -->
+            <div class="flex bg-slate-950 p-1 rounded-lg border border-slate-800">
+              <button type="button" id="shapeCircularBtn" onclick="setShape('circular')" class="px-3 py-1 rounded-md text-xs font-medium bg-sky-500 text-white transition">圓形</button>
+              <button type="button" id="shapeRectBtn" onclick="setShape('rectangular')" class="px-3 py-1 rounded-md text-xs font-medium text-slate-400 hover:text-white transition">四方形 / 矩形</button>
+            </div>
+          </div>
+
+          <!-- Circular Inputs -->
+          <div id="circularInputs" class="space-y-3">
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-xs text-slate-400 mb-1">內徑 d (ID, mm)</label>
+                <input id="circID" type="number" min="1" step="0.1" value="35" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 font-mono text-sm text-white focus:border-sky-500 focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs text-slate-400 mb-1">外徑 D (OD, mm)</label>
+                <input id="circOD" type="number" min="2" step="0.1" value="52" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 font-mono text-sm text-white focus:border-sky-500 focus:outline-none" />
+              </div>
+              <div class="col-span-2 sm:col-span-1">
+                <label class="block text-xs text-slate-400 mb-1">寬度/線徑 B (選填)</label>
+                <input id="circB" type="number" min="0.5" step="0.1" placeholder="自動建議" value="8" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 font-mono text-sm text-white placeholder:text-slate-600 focus:border-sky-500 focus:outline-none" />
+              </div>
+            </div>
+            <div class="flex items-center justify-between bg-slate-950/80 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs">
+              <span class="text-slate-400">徑向截面寬度 (D - d) / 2：</span>
+              <span id="calcCircSection" class="font-mono font-bold text-sky-400 text-sm">8.50 mm</span>
+            </div>
+          </div>
+
+          <!-- Rectangular Inputs -->
+          <div id="rectInputs" class="space-y-3 hidden">
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs text-slate-400 mb-1">內長 L_in (mm)</label>
+                <input id="rectLin" type="number" min="1" step="0.5" value="100" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 font-mono text-sm text-white focus:border-sky-500 focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs text-slate-400 mb-1">內寬 W_in (mm)</label>
+                <input id="rectWin" type="number" min="1" step="0.5" value="60" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 font-mono text-sm text-white focus:border-sky-500 focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs text-slate-400 mb-1">外長 L_out (mm)</label>
+                <input id="rectLout" type="number" min="2" step="0.5" value="120" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 font-mono text-sm text-white focus:border-sky-500 focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs text-slate-400 mb-1">外寬 W_out (mm)</label>
+                <input id="rectWout" type="number" min="2" step="0.5" value="80" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 font-mono text-sm text-white focus:border-sky-500 focus:outline-none" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">墊片/密封厚度 T (mm, 選填)</label>
+              <input id="rectT" type="number" min="0.5" step="0.1" value="3.0" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 font-mono text-sm text-white focus:border-sky-500 focus:outline-none" />
+            </div>
+            <div class="grid grid-cols-2 gap-2 text-xs">
+              <div class="bg-slate-950/80 border border-slate-800 rounded-xl px-3 py-2">
+                <div class="text-slate-400 mb-0.5">內 / 外周長</div>
+                <div id="calcRectPerim" class="font-mono font-bold text-sky-400">320 / 400 mm</div>
+              </div>
+              <div class="bg-slate-950/80 border border-slate-800 rounded-xl px-3 py-2">
+                <div class="text-slate-400 mb-0.5">密封截面積</div>
+                <div id="calcRectArea" class="font-mono font-bold text-emerald-400">3,600 mm²</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Standard Series Switcher (Shown for static / reciprocating / xring) -->
+          <div id="standardSeriesWrapper" class="hidden mt-4 pt-4 border-t border-slate-800">
+            <div class="flex items-center justify-between mb-2">
+              <label class="text-xs font-semibold text-white flex items-center gap-1.5">
+                <span class="w-1.5 h-1.5 rounded-full bg-orange-400"></span>
+                規格標準體系 (O-Ring / X-Ring / 加耐力)
+              </label>
+              <span class="text-[11px] font-mono text-slate-400">JIS / AS568 / GNL</span>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-1.5" id="standardSeriesGroup">
+              <button type="button" data-std="auto" onclick="setStandardSeries('auto')" class="std-btn px-2 py-2 rounded-lg border text-xs font-medium transition-all bg-sky-500/20 border-sky-500 text-sky-200">
+                自動推薦
+              </button>
+              <button type="button" data-std="jis_p" onclick="setStandardSeries('jis_p')" class="std-btn px-2 py-2 rounded-lg border text-xs font-medium transition-all bg-slate-950/60 border-slate-800 text-slate-300 hover:border-slate-600">
+                JIS P 系列
+              </button>
+              <button type="button" data-std="jis_s" onclick="setStandardSeries('jis_s')" class="std-btn px-2 py-2 rounded-lg border text-xs font-medium transition-all bg-slate-950/60 border-slate-800 text-slate-300 hover:border-slate-600">
+                JIS S 系列
+              </button>
+              <button type="button" data-std="as568" onclick="setStandardSeries('as568')" class="std-btn px-2 py-2 rounded-lg border text-xs font-medium transition-all bg-slate-950/60 border-slate-800 text-slate-300 hover:border-slate-600">
+                AS568 美規
+              </button>
+              <button type="button" data-std="gnl" onclick="setStandardSeries('gnl')" class="std-btn px-2 py-2 rounded-lg border text-xs font-medium transition-all bg-slate-950/60 border-slate-800 text-slate-300 hover:border-slate-600">
+                加耐力 (GNL)
+              </button>
+            </div>
+            <p id="standardSeriesHint" class="text-[11px] text-slate-400 mt-2 leading-relaxed">
+              依動態/靜態與溝槽空間自動判斷最適合的 JIS P、JIS S、AS568 或加耐力 (GNL) 規格體系。
+            </p>
+          </div>
+        </div>
+
+        <!-- 4. Optional Operating Conditions -->
+        <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 shadow-xl">
+          <h2 class="text-sm font-semibold text-white flex items-center gap-2 mb-3">
+            <span class="w-6 h-6 rounded-md bg-purple-500/20 text-purple-400 flex items-center justify-center text-xs font-mono">04</span>
+            選填工況條件 (提升精準度)
+          </h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">工作介質 (Medium)</label>
+              <select id="mediumSelect" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:border-sky-500 focus:outline-none">
+                <option value="mineral">礦物油 / 液壓油</option>
+                <option value="synthetic">合成油 (PAO / 酯類)</option>
+                <option value="water">水 / 乙二醇 / 蒸氣</option>
+                <option value="air">空氣 / 氣體</option>
+                <option value="chemical">化學溶劑 / 酸鹼</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">工作壓力 (Pressure)</label>
+              <select id="pressureSelect" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:border-sky-500 focus:outline-none">
+                <option value="low">常壓 (&lt; 0.05 MPa)</option>
+                <option value="med">中低壓 (0.05 – 1 MPa)</option>
+                <option value="high">高壓 (1 – 16 MPa)</option>
+                <option value="ultra">超高壓 (&gt; 16 MPa)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- Right Column: Real-Time Recommendation Output -->
+      <section class="lg:col-span-7 space-y-5">
+
+        <!-- Export Action Bar -->
+        <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-900/90 border border-slate-800 rounded-2xl p-4 no-print">
+          <div>
+            <div class="text-xs text-slate-400">即時推薦結果</div>
+            <div class="text-sm font-semibold text-white">依據溫度、運動型態、尺寸與介質自動運算</div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="copyReport()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-white text-xs font-semibold shadow-lg shadow-sky-500/20 transition">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+              </svg>
+              複製完整選型報告
+            </button>
+            <button type="button" onclick="window.print()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-semibold transition">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+              </svg>
+              列印 / PDF
+            </button>
+          </div>
+        </div>
+
+        <!-- Warning Banner (if applicable) -->
+        <div id="warningBox" class="hidden rounded-2xl border border-amber-500/40 bg-amber-500/10 p-4 flex items-start gap-3">
+          <svg class="w-5 h-5 text-amber-400 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+          </svg>
+          <div>
+            <h3 class="text-sm font-bold text-amber-300">工況注意事項 / 不適用警語</h3>
+            <ul id="warningList" class="mt-1 text-xs text-amber-200/90 space-y-1 list-disc list-inside"></ul>
+          </div>
+        </div>
+
+        <!-- Recommended Material Card -->
+        <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 shadow-xl print-card">
+          <div class="flex flex-wrap items-start justify-between gap-3 mb-4">
+            <div>
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 mb-2">主推密封材質</span>
+              <h2 id="matTitle" class="text-xl sm:text-2xl font-bold text-white font-mono">NBR 丁腈橡膠</h2>
+              <p id="matSubtitle" class="text-xs text-slate-400 mt-0.5">Nitrile Butadiene Rubber — 工業最通用耐油彈性體</p>
+            </div>
+            <div class="text-right">
+              <div class="text-[11px] text-slate-400">備選材質</div>
+              <div id="matAlt" class="inline-flex items-center px-3 py-1 rounded-lg bg-slate-800 border border-slate-700 text-xs font-mono font-semibold text-sky-300 mt-1">HNBR / FKM</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-4">
+            <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3">
+              <div class="text-[11px] text-slate-400">耐溫範圍</div>
+              <div id="matTempRange" class="text-sm font-mono font-bold text-orange-400 mt-0.5">-30°C ~ +100°C</div>
+            </div>
+            <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3">
+              <div class="text-[11px] text-slate-400">建議硬度</div>
+              <div id="matHardness" class="text-sm font-mono font-bold text-sky-400 mt-0.5">70–80 Shore A</div>
+            </div>
+            <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3 col-span-2 sm:col-span-1">
+              <div class="text-[11px] text-slate-400">相對成本指標</div>
+              <div id="matCost" class="text-sm font-mono font-bold text-emerald-400 mt-0.5">$ (經濟型)</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div class="bg-slate-950/50 border border-slate-800/80 rounded-xl p-3">
+              <div class="font-semibold text-emerald-400 mb-1">關鍵優勢</div>
+              <p id="matPros" class="text-slate-300 leading-relaxed"></p>
+            </div>
+            <div class="bg-slate-950/50 border border-slate-800/80 rounded-xl p-3">
+              <div class="font-semibold text-rose-400 mb-1">限制與缺點</div>
+              <p id="matCons" class="text-slate-300 leading-relaxed"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Specification & Profile Card -->
+        <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 shadow-xl print-card">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <h2 class="text-sm font-semibold text-white flex items-center gap-2">
+              <svg class="w-4 h-4 text-sky-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+              </svg>
+              建議規格與結構型式
+            </h2>
+            <span id="specProfileBadge" class="px-2.5 py-0.5 rounded-md bg-sky-500/15 border border-sky-500/30 text-sky-300 font-mono text-xs font-semibold">TC 型雙唇骨架油封</span>
+          </div>
+
+          <div class="bg-slate-950 border border-slate-700/80 rounded-xl p-3.5 mb-3 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="text-[11px] text-slate-400">標準化參考料號 (BOM / 詢價用)</div>
+              <div id="specPartNo" class="text-base sm:text-lg font-mono font-bold text-orange-400 tracking-wide mt-0.5">TC 35×52×8 - NBR</div>
+            </div>
+            <button type="button" onclick="copyText(document.getElementById('specPartNo').textContent, '已複製參考料號')" class="no-print px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs border border-slate-700 transition">
+              複製料號
+            </button>
+          </div>
+
+          <div id="specDetails" class="text-xs text-slate-300 space-y-2 leading-relaxed"></div>
+
+          <!-- Recommended Groove Dimensions Panel -->
+          <div id="groovePanel" class="hidden mt-4 pt-3.5 border-t border-slate-800">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+              <span class="text-xs font-semibold text-sky-300 flex items-center gap-1.5">
+                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 8h16M4 16h16M8 4v16M16 4v16" />
+                </svg>
+                建議溝槽尺寸參考（充填率 75% – 85%）
+              </span>
+              <span id="grooveStdBadge" class="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-800 border border-slate-700 text-orange-300">JIS P 系列</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2 text-xs">
+              <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-2.5">
+                <div class="text-[10px] text-slate-400">壓縮率範圍</div>
+                <div id="grooveComp" class="font-mono font-bold text-emerald-400 mt-0.5">15% – 25%</div>
+              </div>
+              <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-2.5">
+                <div class="text-[10px] text-slate-400">建議溝槽深度 (G)</div>
+                <div id="grooveDepth" class="font-mono font-bold text-sky-400 mt-0.5">— mm</div>
+              </div>
+              <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-2.5">
+                <div class="text-[10px] text-slate-400">建議溝槽寬度 (B)</div>
+                <div id="grooveWidth" class="font-mono font-bold text-orange-400 mt-0.5">— mm</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SVG Blueprint Preview Card -->
+        <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 shadow-xl print-card">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-sm font-semibold text-white flex items-center gap-2">
+              <svg class="w-4 h-4 text-sky-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM4 13a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H5a1 1 0 01-1-1v-6zM16 13a1 1 0 011-1h2a1 1 0 011 1v6a1 1 0 01-1 1h-2a1 1 0 01-1-1v-6z" />
+              </svg>
+              即時動態工程藍圖預覽 (SVG Blueprint)
+            </h2>
+            <span class="text-[11px] font-mono text-slate-400">比例示意圖 | 單位: mm</span>
+          </div>
+
+          <div class="blueprint-grid rounded-xl border border-sky-500/20 overflow-hidden">
+            <svg id="blueprintSvg" viewBox="0 0 600 240" class="w-full h-auto block"></svg>
+          </div>
+        </div>
+
+      </section>
+    </div>
+
+    <!-- ==================== TAB 2: MATERIAL REFERENCE TABLE ==================== -->
+    <div id="referenceView" class="hidden space-y-5">
+      <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 shadow-xl">
+        <h2 class="text-lg font-bold text-white mb-1">常見油封與密封件材質特性對照表</h2>
+        <p class="text-xs text-slate-400 mb-4">快速比對耐溫範圍、硬度、耐介質能力與典型應用場合。</p>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="border-b border-slate-700 text-slate-300 bg-slate-950/60">
+                <th class="p-3 font-semibold">材質代號 / 名稱</th>
+                <th class="p-3 font-semibold">耐溫範圍 (°C)</th>
+                <th class="p-3 font-semibold">常用硬度</th>
+                <th class="p-3 font-semibold">礦物油</th>
+                <th class="p-3 font-semibold">合成油</th>
+                <th class="p-3 font-semibold">水/乙二醇</th>
+                <th class="p-3 font-semibold">化學酸鹼</th>
+                <th class="p-3 font-semibold">典型應用</th>
+              </tr>
+            </thead>
+            <tbody id="refTableBody" class="divide-y divide-slate-800/80 text-slate-300"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- O-Ring vs X-Ring Comparison Table -->
+      <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 shadow-xl">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <h2 class="text-lg font-bold text-white">O型環 (O-Ring) vs 星型環 (X-Ring / Quad-Ring) 特性對照</h2>
+            <p class="text-xs text-slate-400">同尺寸 X-Ring 可直接相容標準 AS568 / JIS O-Ring 溝槽，適合升級低摩擦與防扭轉需求。</p>
+          </div>
+          <span class="px-2.5 py-1 rounded-lg bg-orange-500/15 border border-orange-500/30 text-orange-300 text-[11px] font-semibold">星型環 / 星行環速查</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="border-b border-slate-700 text-slate-300 bg-slate-950/60">
+                <th class="p-3 font-semibold">比較項目</th>
+                <th class="p-3 font-semibold text-sky-300">標準 O型環 (O-Ring)</th>
+                <th class="p-3 font-semibold text-orange-300">星型環 (X-Ring / Quad-Ring)</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-800/80 text-slate-300">
+              <tr class="hover:bg-slate-800/40 transition">
+                <td class="p-3 font-semibold text-white">截面與接觸點</td>
+                <td class="p-3">圓形截面，單線接觸密封</td>
+                <td class="p-3 text-emerald-300">四葉瓣 X 型截面，雙密封唇加強密封</td>
+              </tr>
+              <tr class="hover:bg-slate-800/40 transition">
+                <td class="p-3 font-semibold text-white">摩擦阻力與起動阻力</td>
+                <td class="p-3">較高（需較大預壓縮維持密封）</td>
+                <td class="p-3 text-emerald-300">較低（接觸面積小，微動與起動順暢）</td>
+              </tr>
+              <tr class="hover:bg-slate-800/40 transition">
+                <td class="p-3 font-semibold text-white">防螺旋扭轉 (Spiral Failure)</td>
+                <td class="p-3 text-amber-300">往復長行程易滾動扭轉失效</td>
+                <td class="p-3 text-emerald-300">極佳（四葉瓣幾何抗滾動，不易扭轉）</td>
+              </tr>
+              <tr class="hover:bg-slate-800/40 transition">
+                <td class="p-3 font-semibold text-white">儲油潤滑能力</td>
+                <td class="p-3">無明顯儲油溝槽，易乾摩擦磨損</td>
+                <td class="p-3 text-emerald-300">葉瓣間凹槽可儲存潤滑脂，降低磨損</td>
+              </tr>
+              <tr class="hover:bg-slate-800/40 transition">
+                <td class="p-3 font-semibold text-white">建議壓縮率</td>
+                <td class="p-3 font-mono">靜態 15%–25% / 動態 10%–18%</td>
+                <td class="p-3 font-mono text-orange-300">動態 10%–15% / 靜態 15%–20%</td>
+              </tr>
+              <tr class="hover:bg-slate-800/40 transition">
+                <td class="p-3 font-semibold text-white">適用工況</td>
+                <td class="p-3">靜態端面/徑向密封、成本敏感應用</td>
+                <td class="p-3">低摩擦往復運動、氣動/液壓滑閥、擺動軸</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- JIS P Series vs S Series Comparison Table -->
+      <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 shadow-xl">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <h2 class="text-lg font-bold text-white">JIS B 2401 P 系列 vs S 系列 選用對照表</h2>
+            <p class="text-xs text-slate-400">台灣與亞洲機械設計最常用標準：動/萬用選 P 系列，靜態緊湊空間選 S 系列。</p>
+          </div>
+          <span class="px-2.5 py-1 rounded-lg bg-sky-500/15 border border-sky-500/30 text-sky-300 text-[11px] font-semibold">JIS 標準速查</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="border-b border-slate-700 text-slate-300 bg-slate-950/60">
+                <th class="p-3 font-semibold">比較項目</th>
+                <th class="p-3 font-semibold text-sky-300">JIS P 系列 (Packing)</th>
+                <th class="p-3 font-semibold text-orange-300">JIS S 系列 (Static)</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-800/80 text-slate-300">
+              <tr class="hover:bg-slate-800/40 transition">
+                <td class="p-3 font-semibold text-white">名稱來源</td>
+                <td class="p-3">Packing（迫緊 / 活動用）</td>
+                <td class="p-3">Static（固定 / 靜止用）</td>
+              </tr>
+              <tr class="hover:bg-slate-800/40 transition">
+                <td class="p-3 font-semibold text-white">主要用途</td>
+                <td class="p-3 text-emerald-300">動態密封（往復運動、滑動）與一般萬用</td>
+                <td class="p-3">靜態密封（法蘭面、端蓋、接頭、固定座）</td>
+              </tr>
+              <tr class="hover:bg-slate-800/40 transition">
+                <td class="p-3 font-semibold text-white">常見線徑 (W / CS)</td>
+                <td class="p-3 font-mono text-sky-300">較粗：1.9 / 2.4 / 3.1 / 3.5 / 5.7 / 8.4 mm</td>
+                <td class="p-3 font-mono text-orange-300">較細：1.5 / 2.0 mm 為主</td>
+              </tr>
+              <tr class="hover:bg-slate-800/40 transition">
+                <td class="p-3 font-semibold text-white">溝槽空間需求</td>
+                <td class="p-3">需要較寬、較深的標準溝槽</td>
+                <td class="p-3 text-emerald-300">適合空間緊湊、薄壁的結構</td>
+              </tr>
+              <tr class="hover:bg-slate-800/40 transition">
+                <td class="p-3 font-semibold text-white">耐壓與耐磨表現</td>
+                <td class="p-3 text-emerald-300">佳（截面粗、剛性高，不易扭轉或擠出）</td>
+                <td class="p-3 text-amber-300">一般（壓縮變形餘裕小，不建議動態使用）</td>
+              </tr>
+              <tr class="hover:bg-slate-800/40 transition">
+                <td class="p-3 font-semibold text-white">選用口訣</td>
+                <td class="p-3">要會「動」、受力大、空間夠 → 選 P 系列</td>
+                <td class="p-3">不會「動」、空間小、防漏氣/滲油 → 選 S 系列</td>
+              </tr>
+              <tr class="hover:bg-slate-800/40 transition">
+                <td class="p-3 font-semibold text-white">常見規格範例</td>
+                <td class="p-3 font-mono">P3 ~ P150（如 P20: 19.8×2.4 mm）</td>
+                <td class="p-3 font-mono">S3 ~ S150（如 S20: 19.5×1.5 mm）</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 加耐力 (GNL) Series Reference Card -->
+      <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 shadow-xl">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <h2 class="text-lg font-bold text-white">加耐力 (GNL) 規格體系速查</h2>
+            <p class="text-xs text-slate-400">適用於重負荷、中高壓液壓與台灣工業設備常見之公制強化密封規格。</p>
+          </div>
+          <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-[11px] font-semibold">GNL 強化系列</span>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+          <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3">
+            <div class="font-semibold text-sky-300 mb-1">尺寸與線徑規劃</div>
+            <p class="text-slate-300 leading-relaxed">採用公制整數內徑與強化截面 (2.0 / 2.5 / 3.5 / 5.0 / 6.0 / 8.0 mm)，對應台灣常見液壓與機械加工溝槽。</p>
+          </div>
+          <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3">
+            <div class="font-semibold text-orange-300 mb-1">壓縮率與耐壓</div>
+            <p class="text-slate-300 leading-relaxed">動態建議壓縮率 10%–18%、靜態 15%–25%；中高壓 (>7 MPa) 建議搭配 PTFE 擋圈 (Back-up Ring) 提升抗擠出能力。</p>
+          </div>
+          <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3">
+            <div class="font-semibold text-emerald-300 mb-1">常見命名範例</div>
+            <p class="text-slate-300 font-mono leading-relaxed">GNL-35×3.5 (內徑 35 mm × 線徑 3.5 mm)<br/>GNL-50×5.0 (內徑 50 mm × 線徑 5.0 mm)</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <script>
+    // ==================== Material Database ====================
+    const MATERIALS = {
+      NBR: {
+        code: 'NBR',
+        name: 'NBR 丁腈橡膠',
+        subtitle: 'Nitrile Butadiene Rubber — 工業最通用耐油彈性體',
+        minTemp: -30, maxTemp: 100,
+        hardness: '70–80 Shore A',
+        cost: '$ (經濟型)',
+        pros: '對礦物油、液壓油、潤滑脂具有極佳耐受性，耐磨性好、成本低廉且規格齊全。',
+        cons: '不耐高溫 (>100°C 易硬化龜裂)、不耐臭氧/紫外線、不適用於強酸強鹼與酮類溶劑。',
+        ratings: { mineral: '優', synthetic: '良', water: '中', air: '良', chemical: '差' },
+        apps: '一般齒輪箱、馬達油封、液壓缸 O-Ring'
+      },
+      HNBR: {
+        code: 'HNBR',
+        name: 'HNBR 氫化丁腈橡膠',
+        subtitle: 'Hydrogenated NBR — 高強度與中高溫耐油升級款',
+        minTemp: -30, maxTemp: 150,
+        hardness: '70–85 Shore A',
+        cost: '$$ (中階)',
+        pros: '兼具 NBR 耐油性與更佳的耐熱、耐臭氧、耐老化及高抗拉/抗撕裂性能。',
+        cons: '價格高於 NBR，極端強酸或酮類溶劑仍不適用。',
+        ratings: { mineral: '優', synthetic: '優', water: '良', air: '良', chemical: '中' },
+        apps: '汽車傳動系統、高負載液壓油封、油田設備'
+      },
+      FKM: {
+        code: 'FKM',
+        name: 'FKM / Viton 氟橡膠',
+        subtitle: 'Fluoroelastomer — 高溫與化學介質首選',
+        minTemp: -20, maxTemp: 200,
+        hardness: '75–85 Shore A',
+        cost: '$$$ (高階)',
+        pros: '極佳耐高溫 (最高 200–230°C)、耐礦物油、合成油、燃油與大多數酸類及化學溶劑。',
+        cons: '低溫彈性較差 (<-20°C 變硬)、不耐高溫熱水蒸氣與強鹼/酮類/胺類溶劑，單價高。',
+        ratings: { mineral: '優', synthetic: '優', water: '差', air: '優', chemical: '優' },
+        apps: '引擎曲軸油封、高溫泵浦、化工閥門密封'
+      },
+      VMQ: {
+        code: 'VMQ',
+        name: 'VMQ 矽橡膠',
+        subtitle: 'Silicone Rubber — 極端高低溫與食品級應用',
+        minTemp: -50, maxTemp: 200,
+        hardness: '50–70 Shore A',
+        cost: '$$ (中階)',
+        pros: '高低溫範圍極廣，耐候性、耐臭氧與絕緣性優異，適合靜密封與空氣/高溫乾燥環境。',
+        cons: '機械強度與耐磨性較弱，不建議用於高壓或高速滑動之動密封，不耐強酸鹼與高壓蒸氣。',
+        ratings: { mineral: '中', synthetic: '中', water: '良', air: '優', chemical: '差' },
+        apps: '高低溫靜密封墊片、食品醫療設備、空氣管路'
+      },
+      PTFE: {
+        code: 'PTFE',
+        name: 'PTFE 鐵氟龍',
+        subtitle: 'Polytetrafluoroethylene — 全能耐化學與低摩擦',
+        minTemp: -50, maxTemp: 250,
+        hardness: '55–65 Shore D',
+        cost: '$$$$ (特種高階)',
+        pros: '幾乎耐受所有強酸、強鹼與有機溶劑，耐極端高低溫，摩擦係數極低，可用於無油乾運轉。',
+        cons: '材料本身無橡膠彈性，通常需搭配彈簧 (泛塞封) 或 O-Ring 彈性體 (格萊圈/斯特封) 使用。',
+        ratings: { mineral: '優', synthetic: '優', water: '優', air: '優', chemical: '優' },
+        apps: '化工反應釜、無油壓縮機、超高壓斯特封/格萊圈'
+      },
+      PU: {
+        code: 'PU',
+        name: 'PU 聚氨酯',
+        subtitle: 'Polyurethane — 液壓往復運動高耐磨首選',
+        minTemp: -30, maxTemp: 80,
+        hardness: '90–95 Shore A',
+        cost: '$$ (中階)',
+        pros: '極高耐磨性、抗撕裂與抗擠出能力，非常適合中高壓液壓缸往復密封與防塵圈。',
+        cons: '不耐高溫 (>80–90°C) 與高溫熱水/水蒸氣 (易水解老化)，不耐酸鹼溶劑。',
+        ratings: { mineral: '優', synthetic: '良', water: '差', air: '良', chemical: '差' },
+        apps: '液壓缸 U-Cup 主密封、高耐磨防塵刮油環'
+      },
+      EPDM: {
+        code: 'EPDM',
+        name: 'EPDM 三元乙丙橡膠',
+        subtitle: 'Ethylene Propylene Diene — 水系統與乙二醇專家',
+        minTemp: -45, maxTemp: 150,
+        hardness: '70–80 Shore A',
+        cost: '$ (經濟型)',
+        pros: '極佳耐水、耐水蒸氣、耐乙二醇煞車液/冷卻液，耐臭氧與戶外天候老化。',
+        cons: '嚴禁接觸礦物油與燃油 (會急劇膨脹失效)。',
+        ratings: { mineral: '差', synthetic: '差', water: '優', air: '優', chemical: '良' },
+        apps: '水泵、冷卻水系統、蒸氣閥門、煞車系統'
+      }
+    };
+
+    const STANDARD_ORINGS = [1.78, 2.62, 3.53, 5.33, 6.99];
+
+    // JIS B 2401 P 系列（Packing 動/萬用）代表性對照表 (d1: 內徑, cs: 線徑)
+    const JIS_P_TABLE = [
+      { code: 'P3', id: 2.8, cs: 1.9 }, { code: 'P4', id: 3.8, cs: 1.9 }, { code: 'P5', id: 4.8, cs: 1.9 },
+      { code: 'P6', id: 5.8, cs: 1.9 }, { code: 'P7', id: 6.8, cs: 1.9 }, { code: 'P8', id: 7.8, cs: 1.9 },
+      { code: 'P9', id: 8.8, cs: 1.9 }, { code: 'P10', id: 9.8, cs: 1.9 }, { code: 'P11', id: 10.8, cs: 2.4 },
+      { code: 'P12', id: 11.8, cs: 2.4 }, { code: 'P14', id: 13.8, cs: 2.4 }, { code: 'P15', id: 14.8, cs: 2.4 },
+      { code: 'P16', id: 15.8, cs: 2.4 }, { code: 'P18', id: 17.8, cs: 2.4 }, { code: 'P20', id: 19.8, cs: 2.4 },
+      { code: 'P22', id: 21.8, cs: 2.4 }, { code: 'P24', id: 23.7, cs: 3.5 }, { code: 'P25', id: 24.7, cs: 3.5 },
+      { code: 'P26', id: 25.7, cs: 3.5 }, { code: 'P28', id: 27.7, cs: 3.5 }, { code: 'P30', id: 29.7, cs: 3.5 },
+      { code: 'P32', id: 31.7, cs: 3.5 }, { code: 'P34', id: 33.7, cs: 3.5 }, { code: 'P35', id: 34.7, cs: 3.5 },
+      { code: 'P36', id: 35.7, cs: 3.5 }, { code: 'P38', id: 37.7, cs: 3.5 }, { code: 'P40', id: 39.7, cs: 3.5 },
+      { code: 'P42', id: 41.7, cs: 3.5 }, { code: 'P44', id: 43.7, cs: 3.5 }, { code: 'P45', id: 44.7, cs: 3.5 },
+      { code: 'P48', id: 47.7, cs: 3.5 }, { code: 'P50', id: 49.7, cs: 5.7 }, { code: 'P55', id: 54.6, cs: 5.7 },
+      { code: 'P60', id: 59.6, cs: 5.7 }, { code: 'P65', id: 64.6, cs: 5.7 }, { code: 'P70', id: 69.6, cs: 5.7 },
+      { code: 'P75', id: 74.6, cs: 5.7 }, { code: 'P80', id: 79.6, cs: 5.7 }, { code: 'P85', id: 84.6, cs: 5.7 },
+      { code: 'P90', id: 89.6, cs: 5.7 }, { code: 'P95', id: 94.6, cs: 5.7 }, { code: 'P100', id: 99.6, cs: 5.7 },
+      { code: 'P110', id: 109.6, cs: 5.7 }, { code: 'P120', id: 119.6, cs: 5.7 }, { code: 'P130', id: 129.6, cs: 5.7 },
+      { code: 'P140', id: 139.6, cs: 5.7 }, { code: 'P150', id: 149.6, cs: 5.7 }, { code: 'P160', id: 159.5, cs: 8.4 },
+      { code: 'P180', id: 179.5, cs: 8.4 }, { code: 'P200', id: 199.5, cs: 8.4 }
+    ];
+
+    // JIS B 2401 S 系列（Static 靜態固定/緊湊）代表性對照表
+    const JIS_S_TABLE = [
+      { code: 'S3', id: 2.5, cs: 1.5 }, { code: 'S4', id: 3.5, cs: 1.5 }, { code: 'S5', id: 4.5, cs: 1.5 },
+      { code: 'S6', id: 5.5, cs: 1.5 }, { code: 'S8', id: 7.5, cs: 1.5 }, { code: 'S10', id: 9.5, cs: 1.5 },
+      { code: 'S12', id: 11.5, cs: 1.5 }, { code: 'S14', id: 13.5, cs: 1.5 }, { code: 'S15', id: 14.5, cs: 1.5 },
+      { code: 'S16', id: 15.5, cs: 1.5 }, { code: 'S18', id: 17.5, cs: 1.5 }, { code: 'S20', id: 19.5, cs: 1.5 },
+      { code: 'S22', id: 21.5, cs: 1.5 }, { code: 'S24', id: 23.5, cs: 2.0 }, { code: 'S25', id: 24.5, cs: 2.0 },
+      { code: 'S26', id: 25.5, cs: 2.0 }, { code: 'S28', id: 27.5, cs: 2.0 }, { code: 'S30', id: 29.5, cs: 2.0 },
+      { code: 'S32', id: 31.5, cs: 2.0 }, { code: 'S35', id: 34.5, cs: 2.0 }, { code: 'S38', id: 37.5, cs: 2.0 },
+      { code: 'S40', id: 39.5, cs: 2.0 }, { code: 'S42', id: 41.5, cs: 2.0 }, { code: 'S45', id: 44.5, cs: 2.0 },
+      { code: 'S50', id: 49.5, cs: 2.0 }, { code: 'S55', id: 54.5, cs: 2.0 }, { code: 'S60', id: 59.5, cs: 2.0 },
+      { code: 'S65', id: 64.5, cs: 2.0 }, { code: 'S70', id: 69.5, cs: 2.0 }, { code: 'S75', id: 74.5, cs: 2.0 },
+      { code: 'S80', id: 79.5, cs: 2.0 }, { code: 'S85', id: 84.5, cs: 2.0 }, { code: 'S90', id: 89.5, cs: 2.0 },
+      { code: 'S95', id: 94.5, cs: 2.0 }, { code: 'S100', id: 99.5, cs: 2.0 }, { code: 'S110', id: 109.5, cs: 2.0 },
+      { code: 'S120', id: 119.5, cs: 2.0 }, { code: 'S130', id: 129.5, cs: 2.0 }, { code: 'S140', id: 139.5, cs: 2.0 },
+      { code: 'S150', id: 149.5, cs: 2.0 }
+    ];
+
+    // 加耐力 (GNL) 常用公制強化型密封規格參考表
+    const GNL_TABLE = [
+      { code: 'GNL-10×2.0', id: 10, cs: 2.0 }, { code: 'GNL-12×2.0', id: 12, cs: 2.0 },
+      { code: 'GNL-16×2.5', id: 16, cs: 2.5 }, { code: 'GNL-20×2.5', id: 20, cs: 2.5 },
+      { code: 'GNL-25×3.5', id: 25, cs: 3.5 }, { code: 'GNL-30×3.5', id: 30, cs: 3.5 },
+      { code: 'GNL-35×3.5', id: 35, cs: 3.5 }, { code: 'GNL-40×3.5', id: 40, cs: 3.5 },
+      { code: 'GNL-45×5.0', id: 45, cs: 5.0 }, { code: 'GNL-50×5.0', id: 50, cs: 5.0 },
+      { code: 'GNL-60×5.0', id: 60, cs: 5.0 }, { code: 'GNL-70×5.0', id: 70, cs: 5.0 },
+      { code: 'GNL-80×6.0', id: 80, cs: 6.0 }, { code: 'GNL-90×6.0', id: 90, cs: 6.0 },
+      { code: 'GNL-100×6.0', id: 100, cs: 6.0 }, { code: 'GNL-120×8.0', id: 120, cs: 8.0 },
+      { code: 'GNL-150×8.0', id: 150, cs: 8.0 }
+    ];
+
+    function findClosestJis(table, targetID) {
+      return table.reduce((prev, curr) =>
+        Math.abs(curr.id - targetID) < Math.abs(prev.id - targetID) ? curr : prev
+      );
+    }
+
+    function resolveStandardSeries() {
+      if (state.standardSeries !== 'auto') return state.standardSeries;
+      if (state.sealType === 'xring') return 'as568';
+      if (state.sealType === 'reciprocating') return 'jis_p';
+      if (state.sealType === 'static') {
+        const sec = state.shape === 'circular'
+          ? Math.max(0.1, ((Number(state.circOD) || 52) - (Number(state.circID) || 35)) / 2)
+          : Math.max(0.5, Math.min(((Number(state.rectLout) || 120) - (Number(state.rectLin) || 100)) / 2, ((Number(state.rectWout) || 80) - (Number(state.rectWin) || 60)) / 2));
+        return sec <= 2.1 ? 'jis_s' : 'jis_p';
+      }
+      return 'jis_p';
+    }
+
+    function calcGroove(cs, isDynamic) {
+      const compMin = isDynamic ? 0.10 : 0.15;
+      const compMax = isDynamic ? 0.18 : 0.25;
+      const gMin = cs * (1 - compMax);
+      const gMax = cs * (1 - compMin);
+      const area = Math.PI * Math.pow(cs / 2, 2);
+      const gAvg = (gMin + gMax) / 2;
+      // Target 75% - 85% groove fill ratio
+      const bMin = area / (0.85 * gAvg);
+      const bMax = area / (0.75 * gAvg);
+      return {
+        compText: isDynamic ? '10% – 18% (動態)' : '15% – 25% (靜態)',
+        depthText: `${gMin.toFixed(2)} – ${gMax.toFixed(2)} mm`,
+        widthText: `${bMin.toFixed(2)} – ${bMax.toFixed(2)} mm`
+      };
+    }
+
+    // ==================== App State ====================
+    let state = {
+      temp: 80,
+      sealType: 'rotary',
+      shape: 'circular',
+      standardSeries: 'auto',
+      medium: 'mineral',
+      pressure: 'low',
+      circID: 35,
+      circOD: 52,
+      circB: 8,
+      rectLin: 100,
+      rectWin: 60,
+      rectLout: 120,
+      rectWout: 80,
+      rectT: 3.0
+    };
+
+    // ==================== UI Controls ====================
+    function switchTab(tab) {
+      const selView = document.getElementById('selectorView');
+      const refView = document.getElementById('referenceView');
+      const selBtn = document.getElementById('tabSelectorBtn');
+      const refBtn = document.getElementById('tabReferenceBtn');
+
+      if (tab === 'selector') {
+        selView.classList.remove('hidden');
+        refView.classList.add('hidden');
+        selBtn.className = 'px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all bg-sky-500 text-white shadow';
+        refBtn.className = 'px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all text-slate-400 hover:text-white';
+      } else {
+        selView.classList.add('hidden');
+        refView.classList.remove('hidden');
+        refBtn.className = 'px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all bg-sky-500 text-white shadow';
+        selBtn.className = 'px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all text-slate-400 hover:text-white';
+      }
+    }
+
+    function setTemp(val) {
+      state.temp = Math.max(-50, Math.min(250, Number(val)));
+      document.getElementById('tempInput').value = state.temp;
+      document.getElementById('tempSlider').value = state.temp;
+      updateAll();
+    }
+
+    function setSealType(type) {
+      state.sealType = type;
+      document.querySelectorAll('.seal-type-btn').forEach(btn => {
+        const isActive = btn.dataset.type === type;
+        const dot = btn.querySelector('span.rounded-full');
+        if (isActive) {
+          btn.className = 'seal-type-btn text-left p-3 rounded-xl border transition-all bg-sky-500/15 border-sky-500 text-white';
+          dot.className = 'w-2.5 h-2.5 rounded-full bg-sky-400';
+        } else {
+          btn.className = 'seal-type-btn text-left p-3 rounded-xl border transition-all bg-slate-950/60 border-slate-800 text-slate-300 hover:border-slate-600';
+          dot.className = 'w-2.5 h-2.5 rounded-full bg-slate-600';
+        }
+      });
+      const showStd = ['static', 'reciprocating', 'xring'].includes(type);
+      document.getElementById('standardSeriesWrapper').classList.toggle('hidden', !showStd);
+      updateAll();
+    }
+
+    function setStandardSeries(std) {
+      state.standardSeries = std;
+      document.querySelectorAll('.std-btn').forEach(btn => {
+        const isActive = btn.dataset.std === std;
+        btn.className = isActive
+          ? 'std-btn px-2 py-2 rounded-lg border text-xs font-medium transition-all bg-sky-500/20 border-sky-500 text-sky-200'
+          : 'std-btn px-2 py-2 rounded-lg border text-xs font-medium transition-all bg-slate-950/60 border-slate-800 text-slate-300 hover:border-slate-600';
+      });
+      const hints = {
+        auto: '依動態/靜態與溝槽空間自動判斷最適合的 JIS P、JIS S 或 AS568 規格體系。',
+        jis_p: 'JIS B 2401 P 系列 (Packing)：線徑較粗 (1.9~8.4 mm)，耐壓耐磨佳，適合動態往復與一般萬用。',
+        jis_s: 'JIS B 2401 S 系列 (Static)：線徑較細 (1.5 / 2.0 mm)，適合靜態端蓋、法蘭與緊湊薄壁空間。',
+        as568: 'AS568 美規標準 (1.78~6.99 mm)：國際通用，與多數星型環 (X-Ring) 溝槽直接相容。',
+        gnl: '加耐力 (GNL)：公制整數強化截面 (2.0~8.0 mm)，適合重負荷液壓與高耐用性工業設備。'
+      };
+      document.getElementById('standardSeriesHint').textContent = hints[std] || hints.auto;
+      updateAll();
+    }
+
+    function setShape(shape) {
+      state.shape = shape;
+      const circBtn = document.getElementById('shapeCircularBtn');
+      const rectBtn = document.getElementById('shapeRectBtn');
+      const circIn = document.getElementById('circularInputs');
+      const rectIn = document.getElementById('rectInputs');
+
+      if (shape === 'circular') {
+        circBtn.className = 'px-3 py-1 rounded-md text-xs font-medium bg-sky-500 text-white transition';
+        rectBtn.className = 'px-3 py-1 rounded-md text-xs font-medium text-slate-400 hover:text-white transition';
+        circIn.classList.remove('hidden');
+        rectIn.classList.add('hidden');
+      } else {
+        rectBtn.className = 'px-3 py-1 rounded-md text-xs font-medium bg-sky-500 text-white transition';
+        circBtn.className = 'px-3 py-1 rounded-md text-xs font-medium text-slate-400 hover:text-white transition';
+        rectIn.classList.remove('hidden');
+        circIn.classList.add('hidden');
+      }
+      updateAll();
+    }
+
+    // ==================== Selection Logic ====================
+    function recommendMaterial() {
+      const { temp, sealType, medium, pressure } = state;
+      let primary = 'NBR';
+      let alt = 'HNBR';
+      const warnings = [];
+
+      if (medium === 'chemical') {
+        primary = 'PTFE';
+        alt = temp > -20 ? 'FKM' : 'VMQ';
+        warnings.push('化學溶劑/酸鹼介質具腐蝕性，請務必確認具體溶劑種類並優先採用 PTFE 或相容等級 FKM。');
+      } else if (medium === 'water') {
+        if (temp > 150) {
+          primary = 'PTFE';
+          alt = 'VMQ';
+          warnings.push('超過 150°C 的高溫水或蒸氣會加速多數橡膠老化，建議選用 PTFE 或特殊耐蒸氣等級材料。');
+        } else {
+          primary = 'EPDM';
+          alt = (sealType === 'static' && temp <= 200) ? 'VMQ' : 'PTFE';
+          if (medium === 'water' && (sealType === 'reciprocating' || sealType === 'xring') && pressure !== 'low') {
+            warnings.push('水介質潤滑性低，往復密封建議確認滑動面粗糙度與是否需要 PTFE 複合環。');
+          }
+        }
+      } else if (pressure === 'ultra') {
+        primary = 'PTFE';
+        alt = (sealType === 'reciprocating' && temp <= 80) ? 'PU' : 'HNBR';
+        warnings.push('超高壓 (>16 MPa) 工況易發生間隙擠出失效，建議搭配擋圈 (Back-up Ring) 或選用 PTFE 格萊圈/斯特封。');
+      } else if (sealType === 'xring') {
+        if (temp > 150) {
+          primary = temp > 200 ? 'PTFE' : 'FKM';
+          alt = 'VMQ';
+        } else if (temp > 100) {
+          primary = medium === 'synthetic' ? 'FKM' : 'HNBR';
+          alt = 'FKM';
+        } else if (temp < -30) {
+          primary = 'VMQ';
+          alt = 'PTFE';
+          warnings.push('極低溫 (<-30°C) 下一般 NBR/FKM 彈性下降，建議選用低溫 VMQ 或 PTFE 複合結構。');
+        } else {
+          primary = medium === 'synthetic' ? 'HNBR' : 'NBR';
+          alt = 'FKM';
+        }
+        warnings.push('星型環 (X-Ring) 相較一般 O-Ring：具備四葉瓣雙密封唇、低摩擦與較小起動阻力，葉瓣間可儲存潤滑脂降低乾摩擦，且能有效防止螺旋扭轉 (Spiral Failure)。');
+      } else if (sealType === 'reciprocating') {
+        if (temp > 80) {
+          primary = temp > 150 ? 'FKM' : 'HNBR';
+          alt = 'PTFE';
+          if (temp > 80 && temp <= 110) {
+            warnings.push('一般 PU 聚氨酯不耐超過 80°C 之油溫，已自動切換為耐熱彈性體。');
+          }
+        } else if (temp < -30) {
+          primary = 'PTFE';
+          alt = 'VMQ';
+        } else {
+          primary = 'PU';
+          alt = 'NBR';
+        }
+      } else if (temp > 150) {
+        if (medium === 'air' && (sealType === 'static' || sealType === 'gasket')) {
+          primary = 'VMQ';
+          alt = 'FKM';
+        } else {
+          primary = temp > 200 ? 'PTFE' : 'FKM';
+          alt = 'PTFE';
+        }
+      } else if (temp > 100) {
+        if (medium === 'synthetic') {
+          primary = 'FKM';
+          alt = 'HNBR';
+        } else {
+          primary = 'HNBR';
+          alt = 'FKM';
+        }
+      } else if (temp < -30) {
+        primary = (sealType === 'static' || sealType === 'gasket' || medium === 'air') ? 'VMQ' : 'PTFE';
+        alt = 'PTFE';
+        warnings.push('極低溫 (<-30°C) 下一般 NBR 與 FKM 會硬化失去彈性，已為您推薦低溫適用材質。');
+      } else {
+        if (medium === 'synthetic') {
+          primary = 'HNBR';
+          alt = 'FKM';
+        } else {
+          primary = 'NBR';
+          alt = 'HNBR';
+        }
+      }
+
+      // Extra conflict warnings
+      if (primary === 'NBR' && temp >= 95) {
+        warnings.push('一般 NBR 接近上限溫度 100°C，長期連續運轉建議升級為 HNBR 或 FKM。');
+      }
+      if (alt === 'FKM' && temp < -20) {
+        warnings.push('FKM 在 -20°C 以下會失去彈性，不建議用於低溫環境。');
+      }
+      if (primary === 'EPDM' && medium === 'mineral') {
+        warnings.push('EPDM 嚴禁接觸礦物油。');
+      }
+
+      // JIS S 系列動態誤用警語 & 高壓擋圈提示
+      const effectiveStd = resolveStandardSeries();
+      if (['static', 'reciprocating', 'xring'].includes(sealType)) {
+        if (effectiveStd === 'jis_s' && sealType === 'reciprocating') {
+          warnings.push('JIS S 系列線徑較細 (1.5 / 2.0 mm)，壓縮變形餘裕小且易滾動失效；往復式動態工況建議改用「JIS P 系列」或「星型環 (X-Ring)」。');
+        }
+        if (pressure === 'high' || pressure === 'ultra') {
+          warnings.push('工作壓力較高 (> 7 MPa 時極易發生間隙擠出)，建議於受壓側加裝 PTFE 擋圈 (Back-up Ring) 避免咬傷失效。');
+        }
+      }
+
+      return { primary: MATERIALS[primary], alt, warnings };
+    }
+
+    function recommendSpec(matCode) {
+      const { sealType, shape, pressure, circID, circOD, circB, rectLin, rectWin, rectLout, rectWout, rectT } = state;
+      const effectiveStd = resolveStandardSeries();
+      const stdLabelMap = {
+        jis_p: 'JIS P 系列',
+        jis_s: 'JIS S 系列',
+        as568: 'AS568 美規',
+        gnl: '加耐力 (GNL)'
+      };
+      const stdLabel = stdLabelMap[effectiveStd] || 'JIS P 系列';
+
+      // Helper for AS568 approximate code mapping by CS
+      const getAs568Hint = (cs, id) => {
+        const series = cs <= 2.0 ? '0' : cs <= 3.0 ? '1' : cs <= 4.2 ? '2' : cs <= 6.0 ? '3' : '4';
+        const seq = String(Math.max(1, Math.min(99, Math.round(id / 1.5)))).padStart(2, '0');
+        return `AS568-${series}${seq}`;
+      };
+
+      if (sealType === 'xring') {
+        const isCirc = shape === 'circular';
+        const targetID = isCirc
+          ? (Number(circID) || 35)
+          : ((2 * ((Number(rectLin) || 100) + (Number(rectWin) || 60))) / Math.PI);
+        const rawSec = isCirc
+          ? Math.max(0.1, ((Number(circOD) || 52) - targetID) / 2)
+          : Math.max(0.5, Math.min(((Number(rectLout) || 120) - (Number(rectLin) || 100)) / 2, ((Number(rectWout) || 80) - (Number(rectWin) || 60)) / 2));
+
+        let matchCode, cs, idText;
+        if (effectiveStd === 'jis_p' || effectiveStd === 'jis_s' || effectiveStd === 'gnl') {
+          const table = effectiveStd === 'jis_p' ? JIS_P_TABLE : effectiveStd === 'jis_s' ? JIS_S_TABLE : GNL_TABLE;
+          const item = findClosestJis(table, targetID);
+          matchCode = item.code;
+          cs = item.cs;
+          idText = `${item.id} mm`;
+        } else {
+          cs = STANDARD_ORINGS.reduce((prev, curr) => Math.abs(curr - rawSec) < Math.abs(prev - rawSec) ? curr : prev);
+          matchCode = getAs568Hint(cs, targetID);
+          idText = `${targetID.toFixed(1)} mm`;
+        }
+        const groove = calcGroove(cs, true);
+        return {
+          badge: `星型環 X-Ring (${stdLabel})`,
+          partNo: `XR / Q-Ring (${matchCode} / ${idText.replace(' mm', '')}×${cs.toFixed(2)}) - ${matCode}`,
+          groove: { stdLabel, ...groove },
+          details: [
+            `• 建議型式：<b>四葉瓣星型環 (X-Ring / Quad-Ring)</b>，直接相容同規格標準 O-Ring 溝槽。`,
+            `• 匹配規格 (${stdLabel})：參考型號 <b>${matchCode}</b>（內徑約 <b>${idText}</b>、線徑 CS <b>${cs.toFixed(2)} mm</b>）。`,
+            `• 選型優勢：雙密封唇加強密封、摩擦阻力與起動阻力低、葉瓣間可儲存潤滑脂減少乾摩擦，且有效防止螺旋扭轉 (Spiral Failure)。`
+          ]
+        };
+      }
+
+      if (shape === 'circular') {
+        const d = Number(circID) || 35;
+        const D = Number(circOD) || 52;
+        const section = Math.max(0.1, (D - d) / 2);
+        let B = Number(circB);
+        const autoB = !B || B <= 0;
+        if (autoB) {
+          if (d <= 20) B = 5;
+          else if (d <= 40) B = 7;
+          else if (d <= 80) B = 10;
+          else B = 12;
+        }
+
+        if (sealType === 'rotary') {
+          let profile = 'TC';
+          let profileName = 'TC 型雙唇骨架油封';
+          if (pressure === 'high' || pressure === 'ultra') {
+            profile = 'TCN';
+            profileName = 'TCN 型耐高壓骨架油封';
+          } else if (pressure === 'med') {
+            profile = 'TCV';
+            profileName = 'TCV 型耐中壓骨架油封';
+          }
+          return {
+            badge: profileName,
+            partNo: `${profile} ${d}×${D}×${B} - ${matCode}`,
+            groove: null,
+            details: [
+              `• 建議型式：<b>${profileName}</b>（內含彈簧主密封唇 + 防塵副唇）。`,
+              `• 徑向截面寬度：(D - d) / 2 = <b>${section.toFixed(2)} mm</b>。`,
+              `• 寬度 B：${autoB ? `未填寫，依軸徑自動建議標準寬度 <b>${B} mm</b>` : `採用輸入值 <b>${B} mm</b>`}。`,
+              `• 安裝建議：軸表面粗糙度 Ra 0.2–0.8 μm，安裝時請塗抹潤滑脂並避免刮傷唇口。`
+            ]
+          };
+        }
+
+        if (sealType === 'static') {
+          let matchCode, cs, idVal;
+          if (effectiveStd === 'jis_p' || effectiveStd === 'jis_s' || effectiveStd === 'gnl') {
+            const table = effectiveStd === 'jis_p' ? JIS_P_TABLE : effectiveStd === 'jis_s' ? JIS_S_TABLE : GNL_TABLE;
+            const item = findClosestJis(table, d);
+            matchCode = item.code;
+            cs = item.cs;
+            idVal = item.id;
+          } else {
+            cs = STANDARD_ORINGS.reduce((prev, curr) => Math.abs(curr - section) < Math.abs(prev - section) ? curr : prev);
+            matchCode = getAs568Hint(cs, d);
+            idVal = d;
+          }
+          const groove = calcGroove(cs, false);
+          return {
+            badge: `O-Ring O型環 (${stdLabel})`,
+            partNo: `O-Ring ${matchCode} (${idVal}×${cs.toFixed(2)}) - ${matCode}`,
+            groove: { stdLabel, ...groove },
+            details: [
+              `• 建議型式：<b>標準 O-Ring 靜態密封（${stdLabel}）</b>。`,
+              `• 匹配料號：<b>${matchCode}</b>（內徑 <b>${idVal} mm</b> × 線徑 <b>${cs.toFixed(2)} mm</b>）。`,
+              `• 選用提醒：${effectiveStd === 'jis_s' ? 'S 系列線徑較細，適合緊湊薄壁端蓋與靜止固定密封。' : 'P 系列線徑較粗，通用性最高且現貨齊全。'}若為往復動密封可切換「星型環 (X-Ring)」。`
+            ]
+          };
+        }
+
+        if (sealType === 'reciprocating') {
+          const item = (effectiveStd === 'jis_s')
+            ? findClosestJis(JIS_S_TABLE, d)
+            : (effectiveStd === 'gnl')
+              ? findClosestJis(GNL_TABLE, d)
+              : findClosestJis(JIS_P_TABLE, d);
+          const cs = effectiveStd === 'as568'
+            ? STANDARD_ORINGS.reduce((prev, curr) => Math.abs(curr - section) < Math.abs(prev - section) ? curr : prev)
+            : item.cs;
+          const matchCode = effectiveStd === 'as568' ? getAs568Hint(cs, d) : item.code;
+          const groove = calcGroove(cs, true);
+          let profile = 'UN';
+          let profileName = `UN / Y 型 U-Cup 唇形密封圈 (${stdLabel})`;
+          if (pressure === 'high' || pressure === 'ultra' || matCode === 'PTFE') {
+            profile = 'GLY';
+            profileName = `Glyd Ring 格萊圈 / 斯特封 (${stdLabel})`;
+          }
+          return {
+            badge: profileName,
+            partNo: `${profile} ${d}×${D}×${B} / 參考${matchCode} - ${matCode}`,
+            groove: { stdLabel, ...groove },
+            details: [
+              `• 建議型式：<b>${profileName}</b>。`,
+              `• 若採 O-Ring 往復密封，對應 <b>${matchCode}</b>（線徑 CS <b>${cs.toFixed(2)} mm</b>）。`,
+              `• 壓力建議：${pressure === 'ultra' || pressure === 'high' ? '請務必於受壓側加裝 PTFE 擋圈防止高壓擠出。' : '請確保溝槽倒角無毛邊並塗抹系統工作液輔助安裝。'}`
+            ]
+          };
+        }
+
+        // Gasket circular
+        return {
+          badge: '圓形法蘭平墊片 (Flat Gasket)',
+          partNo: `GSK Ø${D} / Ø${d}×${B}t - ${matCode}`,
+          groove: null,
+          details: [
+            `• 建議型式：<b>圓形法蘭平面密封墊片</b>。`,
+            `• 徑向寬度：(D - d) / 2 = <b>${section.toFixed(2)} mm</b>，厚度 <b>${B} mm</b>。`,
+            `• 鎖緊法蘭螺栓時請採對角分次均勻鎖固，避免局部壓潰變形。`
+          ]
+        };
+      } else {
+        // Rectangular / Square
+        const Lin = Number(rectLin) || 100;
+        const Win = Number(rectWin) || 60;
+        const Lout = Number(rectLout) || 120;
+        const Wout = Number(rectWout) || 80;
+        const T = Number(rectT) || 3.0;
+        const pIn = 2 * (Lin + Win);
+        const pOut = 2 * (Lout + Wout);
+        const area = Math.max(0, (Lout * Wout) - (Lin * Win));
+        const method = area > 15000 ? '切割成型墊片 (Die-Cut) 或 O-Ring 條材接合 (Cord Stock)' : '模壓矩形墊片 (Molded Rectangular Gasket)';
+
+        return {
+          badge: '矩形/四方形平面密封墊片',
+          partNo: `GSK ${Lout}×${Wout} / ${Lin}×${Win}×${T}t - ${matCode}`,
+          groove: null,
+          details: [
+            `• 建議製程：<b>${method}</b>。`,
+            `• 內 / 外周長：<b>${pIn.toFixed(0)} mm / ${pOut.toFixed(0)} mm</b>，密封截面積：<b>${area.toLocaleString()} mm²</b>。`,
+            `• 安裝與公差建議：建議尺寸公差 ±0.5 mm（模壓）或 ±1.0 mm（切割）；鎖緊法蘭螺栓時請採對角分次均勻鎖固，避免局部壓潰變形。`
+          ]
+        };
+      }
+    }
+
+    // ==================== SVG Blueprint Renderer ====================
+    function renderBlueprint() {
+      const svg = document.getElementById('blueprintSvg');
+
+      // Special X-Ring (Quad-Ring) Cross-Section Blueprint
+      if (state.sealType === 'xring') {
+        const isCirc = state.shape === 'circular';
+        const d1 = isCirc
+          ? (Number(state.circID) || 35)
+          : Number(((2 * ((Number(state.rectLin) || 100) + (Number(state.rectWin) || 60))) / Math.PI).toFixed(1));
+        const rawSec = isCirc
+          ? Math.max(0.1, ((Number(state.circOD) || 52) - d1) / 2)
+          : Math.max(0.5, Math.min(((Number(state.rectLout) || 120) - (Number(state.rectLin) || 100)) / 2, ((Number(state.rectWout) || 80) - (Number(state.rectWin) || 60)) / 2));
+        const cs = STANDARD_ORINGS.reduce((prev, curr) =>
+          Math.abs(curr - rawSec) < Math.abs(prev - rawSec) ? curr : prev
+        );
+        const od = isCirc ? (Number(state.circOD) || (d1 + cs * 2)) : Number((d1 + cs * 2).toFixed(1));
+
+        svg.innerHTML = `
+          <defs>
+            <marker id="arrX" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+            </marker>
+          </defs>
+
+          <!-- Left: Ring Front View -->
+          <circle cx="155" cy="120" r="70" fill="none" stroke="#38bdf8" stroke-width="14" stroke-opacity="0.25"/>
+          <circle cx="155" cy="120" r="77" fill="none" stroke="#38bdf8" stroke-width="2"/>
+          <circle cx="155" cy="120" r="63" fill="none" stroke="#f97316" stroke-width="2"/>
+          <line x1="65" y1="120" x2="245" y2="120" stroke="#0ea5e9" stroke-opacity="0.35" stroke-dasharray="5 4"/>
+          <line x1="155" y1="30" x2="155" y2="210" stroke="#0ea5e9" stroke-opacity="0.35" stroke-dasharray="5 4"/>
+          <text x="155" y="28" fill="#bae6fd" font-size="11" font-family="JetBrains Mono" text-anchor="middle">OD Ø${od}</text>
+          <text x="155" y="124" fill="#fdba74" font-size="11" font-family="JetBrains Mono" text-anchor="middle">${isCirc ? 'd1' : '等效d1'} Ø${d1}</text>
+          <text x="155" y="226" fill="#94a3b8" font-size="11" font-family="Noto Sans TC" text-anchor="middle">${isCirc ? '正視圖 (Front View)' : '等效圓形參考 (Ref.)'}</text>
+
+          <!-- Divider -->
+          <line x1="285" y1="22" x2="285" y2="218" stroke="#334155" stroke-dasharray="4 4"/>
+
+          <!-- Right: Quad-Ring (X-Ring) 4-Lobe Cross Section -->
+          <g transform="translate(445, 118)">
+            <!-- Contact surfaces / groove hint -->
+            <line x1="-90" y1="-62" x2="90" y2="-62" stroke="#64748b" stroke-width="1.5" stroke-dasharray="4 3"/>
+            <line x1="-90" y1="62" x2="90" y2="62" stroke="#64748b" stroke-width="1.5" stroke-dasharray="4 3"/>
+            <!-- Dual Sealing Lip Contact Highlights -->
+            <circle cx="-34" cy="-62" r="3.5" fill="#f97316"/>
+            <circle cx="34" cy="-62" r="3.5" fill="#f97316"/>
+            <circle cx="-34" cy="62" r="3.5" fill="#f97316"/>
+            <circle cx="34" cy="62" r="3.5" fill="#f97316"/>
+
+            <!-- 4-Lobe X-Ring Path -->
+            <path d="
+              M -34 -62
+              C -55 -62, -62 -46, -62 -32
+              C -62 -14, -44 -8, -40 0
+              C -44 8, -62 14, -62 32
+              C -62 46, -55 62, -34 62
+              C -16 62, -10 44, 0 40
+              C 10 44, 16 62, 34 62
+              C 55 62, 62 46, 62 32
+              C 62 14, 44 8, 40 0
+              C 44 -8, 62 -14, 62 -32
+              C 62 -46, 55 -62, 34 -62
+              C 16 -62, 10 -44, 0 -40
+              C -10 -44, -16 -62, -34 -62 Z"
+              fill="#1e3a5f" fill-opacity="0.88" stroke="#38bdf8" stroke-width="2.5"
+            />
+
+            <!-- Grease pocket indicator -->
+            <ellipse cx="0" cy="-50" rx="14" ry="5" fill="#22c55e" fill-opacity="0.35"/>
+            <text x="0" y="-73" fill="#4ade80" font-size="10" font-family="Noto Sans TC" text-anchor="middle">雙密封唇 + 儲油凹槽</text>
+
+            <!-- W / CS Width Dimension -->
+            <line x1="-62" y1="80" x2="62" y2="80" stroke="#38bdf8" stroke-width="1.2" marker-start="url(#arrX)" marker-end="url(#arrX)"/>
+            <text x="0" y="94" fill="#bae6fd" font-size="11" font-family="JetBrains Mono" text-anchor="middle">W / CS = ${cs.toFixed(2)} mm</text>
+
+            <!-- Height Dimension -->
+            <line x1="80" y1="-62" x2="80" y2="62" stroke="#38bdf8" stroke-width="1.2" marker-start="url(#arrX)" marker-end="url(#arrX)"/>
+            <text x="88" y="4" fill="#fdba74" font-size="10" font-family="JetBrains Mono">CS</text>
+          </g>
+          <text x="445" y="226" fill="#94a3b8" font-size="11" font-family="Noto Sans TC" text-anchor="middle">星型環四葉瓣截面示意 (X-Ring Section)</text>
+        `;
+        return;
+      }
+
+      if (state.shape === 'circular') {
+        const d = Number(state.circID) || 35;
+        const D = Number(state.circOD) || 52;
+        const B = Number(state.circB) || 8;
+        const cx = 175, cy = 120;
+        const outerR = 78;
+        const ratio = Math.max(0.25, Math.min(0.85, d / D));
+        const innerR = outerR * ratio;
+
+        svg.innerHTML = `
+          <defs>
+            <marker id="arr" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+            </marker>
+          </defs>
+          <!-- Center lines -->
+          <line x1="${cx - 105}" y1="${cy}" x2="${cx + 105}" y2="${cy}" stroke="#0ea5e9" stroke-opacity="0.35" stroke-dasharray="6 4"/>
+          <line x1="${cx}" y1="${cy - 100}" x2="${cx}" y2="${cy + 100}" stroke="#0ea5e9" stroke-opacity="0.35" stroke-dasharray="6 4"/>
+
+          <!-- Front View: Outer & Inner Circle -->
+          <circle cx="${cx}" cy="${cy}" r="${outerR}" fill="#0f2942" fill-opacity="0.7" stroke="#38bdf8" stroke-width="2.5"/>
+          <circle cx="${cx}" cy="${cy}" r="${innerR}" fill="#0c192c" stroke="#f97316" stroke-width="2.5"/>
+
+          <!-- Front View Labels -->
+          <line x1="${cx - outerR}" y1="${cy - outerR - 14}" x2="${cx + outerR}" y2="${cy - outerR - 14}" stroke="#38bdf8" stroke-width="1.2" marker-start="url(#arr)" marker-end="url(#arr)"/>
+          <text x="${cx}" y="${cy - outerR - 20}" fill="#bae6fd" font-size="11" font-family="JetBrains Mono" text-anchor="middle">OD Ø${D}</text>
+
+          <line x1="${cx - innerR}" y1="${cy + 6}" x2="${cx + innerR}" y2="${cy + 6}" stroke="#f97316" stroke-width="1.2"/>
+          <text x="${cx}" y="${cy - 2}" fill="#fdba74" font-size="11" font-family="JetBrains Mono" text-anchor="middle">ID Ø${d}</text>
+          <text x="${cx}" y="226" fill="#94a3b8" font-size="11" font-family="Noto Sans TC" text-anchor="middle">正視圖 (Front View)</text>
+
+          <!-- Divider -->
+          <line x1="340" y1="24" x2="340" y2="216" stroke="#334155" stroke-dasharray="4 4"/>
+
+          <!-- Cross Section View -->
+          <rect x="425" y="${cy - outerR}" width="46" height="${outerR - innerR}" rx="4" fill="#1e3a5f" stroke="#38bdf8" stroke-width="2"/>
+          <rect x="425" y="${cy + innerR}" width="46" height="${outerR - innerR}" rx="4" fill="#1e3a5f" stroke="#38bdf8" stroke-width="2"/>
+          <line x1="395" y1="${cy}" x2="505" y2="${cy}" stroke="#0ea5e9" stroke-opacity="0.4" stroke-dasharray="6 4"/>
+          <line x1="425" y1="${cy - outerR - 14}" x2="471" y2="${cy - outerR - 14}" stroke="#38bdf8" stroke-width="1.2" marker-start="url(#arr)" marker-end="url(#arr)"/>
+          <text x="448" y="${cy - outerR - 20}" fill="#bae6fd" font-size="11" font-family="JetBrains Mono" text-anchor="middle">B = ${B}</text>
+          <text x="495" y="${cy - innerR - (outerR - innerR)/2 + 4}" fill="#fdba74" font-size="10" font-family="JetBrains Mono">W=${((D-d)/2).toFixed(1)}</text>
+          <text x="448" y="226" fill="#94a3b8" font-size="11" font-family="Noto Sans TC" text-anchor="middle">截面示意圖 (Section A-A)</text>
+        `;
+      } else {
+        const Lin = Number(state.rectLin) || 100;
+        const Win = Number(state.rectWin) || 60;
+        const Lout = Number(state.rectLout) || 120;
+        const Wout = Number(state.rectWout) || 80;
+        const T = Number(state.rectT) || 3.0;
+        const cx = 240, cy = 120;
+        const maxW = 280, maxH = 140;
+        const scale = Math.min(maxW / Lout, maxH / Wout);
+        const ow = Lout * scale, oh = Wout * scale;
+        const iw = Math.min(ow - 14, Lin * scale);
+        const ih = Math.min(oh - 14, Win * scale);
+
+        svg.innerHTML = `
+          <defs>
+            <marker id="arr2" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+            </marker>
+          </defs>
+          <!-- Outer Rectangle -->
+          <rect x="${cx - ow/2}" y="${cy - oh/2}" width="${ow}" height="${oh}" rx="6" fill="#0f2942" fill-opacity="0.8" stroke="#38bdf8" stroke-width="2.5"/>
+          <!-- Inner Cutout -->
+          <rect x="${cx - iw/2}" y="${cy - ih/2}" width="${iw}" height="${ih}" rx="4" fill="#0c192c" stroke="#f97316" stroke-width="2"/>
+
+          <!-- Dimension L_out -->
+          <line x1="${cx - ow/2}" y1="${cy - oh/2 - 14}" x2="${cx + ow/2}" y2="${cy - oh/2 - 14}" stroke="#38bdf8" stroke-width="1.2" marker-start="url(#arr2)" marker-end="url(#arr2)"/>
+          <text x="${cx}" y="${cy - oh/2 - 20}" fill="#bae6fd" font-size="11" font-family="JetBrains Mono" text-anchor="middle">L_out ${Lout}</text>
+
+          <!-- Dimension W_out -->
+          <line x1="${cx - ow/2 - 16}" y1="${cy - oh/2}" x2="${cx - ow/2 - 16}" y2="${cy + oh/2}" stroke="#38bdf8" stroke-width="1.2" marker-start="url(#arr2)" marker-end="url(#arr2)"/>
+          <text x="${cx - ow/2 - 22}" y="${cy + 4}" fill="#bae6fd" font-size="10" font-family="JetBrains Mono" text-anchor="end">${Wout}</text>
+
+          <!-- Inner Label -->
+          <text x="${cx}" y="${cy + 4}" fill="#fdba74" font-size="11" font-family="JetBrains Mono" text-anchor="middle">內孔 ${Lin} × ${Win}</text>
+          <text x="${cx}" y="226" fill="#94a3b8" font-size="11" font-family="Noto Sans TC" text-anchor="middle">平面示意圖 (Plan View)</text>
+
+          <!-- Side Thickness View -->
+          <line x1="430" y1="24" x2="430" y2="216" stroke="#334155" stroke-dasharray="4 4"/>
+          <rect x="495" y="${cy - oh/2}" width="22" height="${oh}" rx="3" fill="#1e3a5f" stroke="#38bdf8" stroke-width="2"/>
+          <rect x="495" y="${cy - ih/2}" width="22" height="${ih}" fill="#0c192c" stroke="#f97316" stroke-width="1.5" stroke-dasharray="3 2"/>
+          <text x="506" y="${cy - oh/2 - 12}" fill="#bae6fd" font-size="11" font-family="JetBrains Mono" text-anchor="middle">T = ${T}</text>
+          <text x="506" y="226" fill="#94a3b8" font-size="11" font-family="Noto Sans TC" text-anchor="middle">側視圖 (Side View)</text>
+        `;
+      }
+    }
+
+    // ==================== Update All ====================
+    function updateAll() {
+      // Sync state from inputs
+      state.medium = document.getElementById('mediumSelect').value;
+      state.pressure = document.getElementById('pressureSelect').value;
+      state.circID = Number(document.getElementById('circID').value) || 0;
+      state.circOD = Number(document.getElementById('circOD').value) || 0;
+      state.circB = Number(document.getElementById('circB').value) || 0;
+      state.rectLin = Number(document.getElementById('rectLin').value) || 0;
+      state.rectWin = Number(document.getElementById('rectWin').value) || 0;
+      state.rectLout = Number(document.getElementById('rectLout').value) || 0;
+      state.rectWout = Number(document.getElementById('rectWout').value) || 0;
+      state.rectT = Number(document.getElementById('rectT').value) || 0;
+
+      // Update live geometry calculators
+      const section = (state.circOD - state.circID) / 2;
+      document.getElementById('calcCircSection').textContent = `${section > 0 ? section.toFixed(2) : '—'} mm`;
+
+      const pIn = 2 * (state.rectLin + state.rectWin);
+      const pOut = 2 * (state.rectLout + state.rectWout);
+      const area = Math.max(0, (state.rectLout * state.rectWout) - (state.rectLin * state.rectWin));
+      document.getElementById('calcRectPerim').textContent = `${pIn.toFixed(0)} / ${pOut.toFixed(0)} mm`;
+      document.getElementById('calcRectArea').textContent = `${area.toLocaleString()} mm²`;
+
+      // Material recommendation
+      const { primary, alt, warnings } = recommendMaterial();
+      document.getElementById('matTitle').textContent = primary.name;
+      document.getElementById('matSubtitle').textContent = primary.subtitle;
+      document.getElementById('matAlt').textContent = alt;
+      document.getElementById('matTempRange').textContent = `${primary.minTemp}°C ~ +${primary.maxTemp}°C`;
+      document.getElementById('matHardness').textContent = primary.hardness;
+      document.getElementById('matCost').textContent = primary.cost;
+      document.getElementById('matPros').textContent = primary.pros;
+      document.getElementById('matCons').textContent = primary.cons;
+
+      // Warnings
+      const warnBox = document.getElementById('warningBox');
+      const warnList = document.getElementById('warningList');
+      if (warnings.length > 0) {
+        warnBox.classList.remove('hidden');
+        warnList.innerHTML = warnings.map(w => `<li>${w}</li>`).join('');
+      } else {
+        warnBox.classList.add('hidden');
+      }
+
+      // Spec recommendation
+      const spec = recommendSpec(primary.code);
+      document.getElementById('specProfileBadge').textContent = spec.badge;
+      document.getElementById('specPartNo').textContent = spec.partNo;
+      document.getElementById('specDetails').innerHTML = spec.details.map(d => `<p>${d}</p>`).join('');
+
+      // Groove panel
+      const groovePanel = document.getElementById('groovePanel');
+      if (spec.groove) {
+        groovePanel.classList.remove('hidden');
+        document.getElementById('grooveStdBadge').textContent = spec.groove.stdLabel;
+        document.getElementById('grooveComp').textContent = spec.groove.compText;
+        document.getElementById('grooveDepth').textContent = spec.groove.depthText;
+        document.getElementById('grooveWidth').textContent = spec.groove.widthText;
+      } else {
+        groovePanel.classList.add('hidden');
+      }
+
+      // SVG
+      renderBlueprint();
+    }
+
+    // ==================== Copy / Toast ====================
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = msg;
+      toast.classList.remove('hidden', 'translate-y-2', 'opacity-0');
+      setTimeout(() => {
+        toast.classList.add('translate-y-2', 'opacity-0');
+        setTimeout(() => toast.classList.add('hidden'), 300);
+      }, 2200);
+    }
+
+    function copyText(text, msg = '已複製到剪貼簿') {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(msg);
+      } catch (e) {
+        showToast('複製失敗，請手動選取複製');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function copyReport() {
+      const mat = document.getElementById('matTitle').textContent;
+      const alt = document.getElementById('matAlt').textContent;
+      const partNo = document.getElementById('specPartNo').textContent;
+      const badge = document.getElementById('specProfileBadge').textContent;
+      const tempRange = document.getElementById('matTempRange').textContent;
+      const hardness = document.getElementById('matHardness').textContent;
+
+      const shapeMap = { circular: '圓形', rectangular: '四方形 / 矩形' };
+      const typeMap = {
+        rotary: '旋轉軸油封 (TC/SC)',
+        reciprocating: '往復式油封 (U型/Y型)',
+        static: '靜態密封 (O型環)',
+        xring: '星型環 (X-Ring / Quad-Ring)',
+        gasket: '平面 / 端面密封 (墊片)'
+      };
+      const mediumText = document.getElementById('mediumSelect').selectedOptions[0].text;
+      const pressureText = document.getElementById('pressureSelect').selectedOptions[0].text;
+      const extraLines = [];
+      const groovePanel = document.getElementById('groovePanel');
+      if (!groovePanel.classList.contains('hidden')) {
+        extraLines.push(`• 規格體系：${document.getElementById('grooveStdBadge').textContent}`);
+        extraLines.push(`• 建議壓縮率：${document.getElementById('grooveComp').textContent}`);
+        extraLines.push(`• 建議溝槽深度 (G)：${document.getElementById('grooveDepth').textContent}`);
+        extraLines.push(`• 建議溝槽寬度 (B)：${document.getElementById('grooveWidth').textContent}`);
+      }
+      if (state.sealType === 'xring') {
+        extraLines.push(`• 選型優勢：四葉瓣雙唇口加強密封、低摩擦與小起動阻力、葉瓣間可儲油潤滑、防螺旋扭轉 (Spiral Failure)`);
+      }
+
+      const report = [
+        `【油封與密封件智慧選型報告】`,
+        `──────────────────────`,
+        `• 工作溫度：${state.temp}°C`,
+        `• 密封類型：${typeMap[state.sealType]}`,
+        `• 截面形狀：${shapeMap[state.shape]}`,
+        `• 工作介質：${mediumText}`,
+        `• 工作壓力：${pressureText}`,
+        `──────────────────────`,
+        `★ 主推材質：${mat} (備選：${alt})`,
+        `• 耐溫範圍：${tempRange}`,
+        `• 建議硬度：${hardness}`,
+        `★ 建議型式：${badge}`,
+        `★ 參考料號：${partNo}`,
+        ...extraLines,
+        `──────────────────────`,
+        `產生時間：${new Date().toLocaleString('zh-TW')}`
+      ].join('\n');
+
+      copyText(report, '已複製完整選型報告，可直接貼至 BOM / 郵件 / LINE');
+    }
+
+    // ==================== Render Reference Table ====================
+    function renderRefTable() {
+      const tbody = document.getElementById('refTableBody');
+      const badge = (r) => {
+        if (r === '優') return `<span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-semibold">優</span>`;
+        if (r === '良') return `<span class="px-2 py-0.5 rounded bg-sky-500/20 text-sky-300">良</span>`;
+        if (r === '中') return `<span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300">中</span>`;
+        return `<span class="px-2 py-0.5 rounded bg-rose-500/20 text-rose-300">差</span>`;
+      };
+      tbody.innerHTML = Object.values(MATERIALS).map(m => `
+        <tr class="hover:bg-slate-800/40 transition">
+          <td class="p-3 font-mono font-bold text-white">${m.name}</td>
+          <td class="p-3 font-mono text-orange-300">${m.minTemp}°C ~ +${m.maxTemp}°C</td>
+          <td class="p-3 font-mono">${m.hardness}</td>
+          <td class="p-3">${badge(m.ratings.mineral)}</td>
+          <td class="p-3">${badge(m.ratings.synthetic)}</td>
+          <td class="p-3">${badge(m.ratings.water)}</td>
+          <td class="p-3">${badge(m.ratings.chemical)}</td>
+          <td class="p-3 text-slate-400">${m.apps}</td>
+        </tr>
+      `).join('');
+    }
+
+    // ==================== Init Event Listeners ====================
+    window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('tempSlider').addEventListener('input', e => setTemp(e.target.value));
+      document.getElementById('tempInput').addEventListener('input', e => setTemp(e.target.value));
+      ['mediumSelect', 'pressureSelect', 'circID', 'circOD', 'circB', 'rectLin', 'rectWin', 'rectLout', 'rectWout', 'rectT'].forEach(id => {
+        document.getElementById(id).addEventListener('input', updateAll);
+      });
+      renderRefTable();
+      updateAll();
+    });
+  </script>
+</body>
+</html>
